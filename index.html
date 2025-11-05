@@ -5,14 +5,42 @@
     <p>Invoice ID: <span id="inv"></span></p>
     <button id="pay">Confirm your payment</button>
 
-    <script>
-      const p = new URLSearchParams(location.search);
-      document.getElementById('inv').textContent = p.get('invoice_id') || '(none)';
+<script>
+  const p = new URLSearchParams(location.search);
+  const invoiceId = p.get('invoice_id') || '(none)';
+  document.getElementById('inv').textContent = invoiceId;
 
-      document.getElementById('pay').onclick = async () => {
-        // call your backend → call SPP mark_paid API → then show “Paid”
-        alert('Thank you for your payment of ' + p.get('invoice_id'));
-      };
-    </script>
+  const btn = document.getElementById('pay');
+  btn.onclick = async () => {
+    if (!invoiceId || invoiceId === '(none)') {
+      alert('Missing invoice_id');
+      return;
+    }
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('https://hook.eu1.make.com/awj9fqbuef08zwf312079hy2w090o9m8', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          event: 'payment.succeeded',
+          invoice_id: invoiceId
+          // add more if needed: amount, currency, transaction_id
+        })
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Webhook error ${res.status}: ${text}`);
+      }
+
+      alert('Payment confirmed: ' + invoiceId);
+    } catch (e) {
+      alert('Failed to confirm payment: ' + e.message);
+      btn.disabled = false;
+    }
+  };
+</script>
+
   </body>
 </html>
