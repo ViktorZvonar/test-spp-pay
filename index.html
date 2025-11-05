@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <body>
+    <h1>Mock Pay</h1>
+    <p>Invoice ID: <span id="inv"></span></p>
+    <button id="pay">Simulate success</button>
+
+    <script>
+      const p = new URLSearchParams(location.search);
+      document.getElementById('inv').textContent = p.get('invoice_id') || '(none)';
+
+      document.getElementById('pay').onclick = async () => {
+        // call your backend → call SPP mark_paid API → then show “Paid”
+        alert('Pretend we called SPP mark_paid for ' + p.get('invoice_id'));
+      };
+    </script>
+  </body>
+</html>
